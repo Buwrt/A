@@ -5,6 +5,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -29,3 +32,13 @@ jobs:
         with:
           name: githup-v1.2.22-win-x64-portable
           path: githup-v1.2.22-win-x64-portable.zip
+      - name: Attach installer to Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.2.22-desktop -R Buwrt/A *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.2.22-desktop -R Buwrt/A --title "githup v1.2.22 Desktop" --notes "Windows portable (Electron + TypeScript shell) and Android APK, sharing the same untouched UI assets." apk/githup-v1.2.22.apk
+          }
+          gh release upload v1.2.22-desktop -R Buwrt/A githup-v1.2.22-win-x64-portable.zip --clobber
